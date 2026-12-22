@@ -23,7 +23,7 @@ int getaddrinfo(const char *node, // 例如： "www.example.com" 或 IP
 
 node 參數是要連線的主機名稱，或者一個 IP address（位址）。
 
-下一個參數是 service，這可以是 port number，像是 "80"，或者特定服務的名稱［可以在你 UNIX 系統上的 IANA Port List \[17] 或 /etc/services 檔案中找到］，像是 "http" 或 "ftp" 或 "telnet" 或 "smtp" 諸如此類的。
+下一個參數是 service，這可以是 port number，像是 "80"，或者特定服務的名稱［可以在 IANA Port List \[17] 或你 UNIX 系統上的 /etc/services 檔案中找到］，像是 "http" 或 "ftp" 或 "telnet" 或 "smtp" 諸如此類的。
 
 最後，hints 參數指向一個你已經填好相關資訊的 struct addrinfo。
 
@@ -139,7 +139,7 @@ int main(int argc, char *argv[])
 }
 ```
 
-如你所見，程式碼使用你在命令列輸入的參數呼叫 getaddrinfo()，它填好 res 所指的鏈結串列，並接著我們就能重複那行並印出東西或做點類似的事。
+如你所見，程式碼使用你在命令列輸入的參數呼叫 getaddrinfo()，它填好 res 所指的鏈結串列，並接著我們就能走訪這個串列並印出東西或做點類似的事。
 
 ［有點不好意思！我們在討論 struct sockaddrs 它的型別差異是因 IP 版本而異之處有點鄙俗。我不確定是否有較優雅的方法。］
 
@@ -165,5 +165,3 @@ IP addresses for ipv6.example.com:
 \[17] [http://www.iana.org/assignments/port-numbers](http://www.iana.org/assignments/port-numbers)
 
 \[18] [http://beej.us/guide/bgnet/examples/showip.c](http://beej.us/guide/bgnet/examples/showip.c)
-
-\[19] [http://tools.ietf.org/html/rfc1413](http://tools.ietf.org/html/rfc1413)

@@ -1,10 +1,10 @@
 # 1.5. Windows 程式設計師該注意的事
 
-本文以前只討論一點 Windows，純粹是我很不喜歡。不過我應該要客觀的說 Windows 其實提供很多基本安裝，所以顯然是個完備的作業系統。
+本文以前只討論一點 Windows，純粹是我很不喜歡。不過我應該要客觀的說 Windows 其實有很大的裝機量（install base），而且顯然是個完備的作業系統。
 
 人家說：小別勝新婚，這裡我相信這句話是對的［或許是年紀的關係］。不過我只能說，我已經十幾年沒有用 Microsoft 的作業系統來做自己的工作了，這樣我很開心！
 
-其實我可以打出安全牌，只告訴你：＂沒問題阿，你儘量去用 Windows 吧！＂… 沒錯，其實我是咬著牙根說這些話的。
+其實我可以打出安全牌，只告訴你：＂沒問題啊，你儘量去用 Windows 吧！＂… 沒錯，其實我是咬著牙根說這些話的。
 
 所以我還是在拉攏你來試試 Linux \[1]、BSD \[2]，或一些 Unix 風格的系統。
 
@@ -36,7 +36,7 @@
   }
 ```
 
-你也必須告訴編譯器要連結 Winsock 函式庫，在 Winsock 2.0 通常稱為 wsock32.lib 或 winsock32.lib 或 ws2\_32.lib。在 VC++ 底下，可以透過專案（Project）選單，在設定（Settings）底下 …。按下 Link 標籤，並找到 "Object/library modules" 的標題。新增 "wsock32.lib"（或者你想要用的函式庫）到清單中。
+你也必須告訴編譯器要連結 Winsock 函式庫，通常稱為 wsock32.lib 或 winsock32.lib，在 Winsock 2.0 則是 ws2\_32.lib。在 VC++ 底下，可以透過專案（Project）選單，在設定（Settings）底下 …。按下 Link 標籤，並找到 "Object/library modules" 的標題。新增 "wsock32.lib"（或者你想要用的函式庫）到清單中。
 
 最後，當你處理好 socket 函式庫時，你需要呼叫 WSACleanup()，細節請參考線上手冊。
 

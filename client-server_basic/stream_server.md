@@ -1,6 +1,6 @@
 # 6.1. 簡單的 Stream Server
 
-這個 server 所處理的事情就是透過 stream connection（串流連線）送出 "Hello, World!\n" 字串。你所需要做就是用一個視窗來測試執行 server，並用另一個視窗來 telnet 到 server：
+這個 server 所處理的事情就是透過 stream connection（串流連線）送出 "Hello, world!" 字串。你所需要做的就是用一個視窗來測試執行 server，並用另一個視窗來 telnet 到 server：
 
 ```shell
 $ telnet remotehostname 3490
@@ -13,7 +13,7 @@ Server的程式碼如下 \[20]：
 {% code lineNumbers="true" %}
 ```c
 /*
-** server.c – 展示一個stream socket server
+** server.c -- 展示一個stream socket server
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,7 +28,7 @@ Server的程式碼如下 \[20]：
 #include <sys/wait.h>
 #include <signal.h>
 #define PORT "3490" // 提供給使用者連線的 port
-#define BACKLOG 10 // 有多少個特定的連線佇列（pending connections queue）
+#define BACKLOG 10 // 佇列中可以容納多少個擱置中的連線（pending connections queue）
 
 void sigchld_handler(int s)
 {
@@ -93,7 +93,7 @@ int main(void)
     return 2;
   }
 
-  freeaddrinfo(servinfo); // 全部都用這個 structure
+  freeaddrinfo(servinfo); // 這個 structure 已經用完了
 
   if (listen(sockfd, BACKLOG) == -1) {
     perror("listen");

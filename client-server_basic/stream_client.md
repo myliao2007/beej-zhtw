@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
   }
 
   // 用迴圈取得全部的結果，並先連線到能成功連線的
-   for(p = servinfo; p != NULL; p = p->ai_next) {
+  for(p = servinfo; p != NULL; p = p->ai_next) {
     if ((sockfd = socket(p->ai_family, p->ai_socktype,
       p->ai_protocol)) == -1) {
       perror("client: socket");
@@ -83,7 +83,7 @@ int main(int argc, char *argv[])
 
   printf("client: connecting to %s\n", s);
 
-  freeaddrinfo(servinfo); // 全部皆以這個 structure 完成
+  freeaddrinfo(servinfo); // 這個 structure 已經用完了
 
   if ((numbytes = recv(sockfd, buf, MAXDATASIZE-1, 0)) == -1) {
     perror("recv");

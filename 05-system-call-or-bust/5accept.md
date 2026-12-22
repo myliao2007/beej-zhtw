@@ -11,11 +11,11 @@
 int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen);
 ```
 
-sockfd 是正在進行 listen() 的 socket descriptor。很簡單，addr 通常是一個指向 local struct sockaddr\_storage 的指標，關於進來的連線將往哪裡去的資訊（而你可以用它來得知是哪一台主機從哪一個 port 呼叫你的）。addrlen 是一個 local 的整數變數，應該在將它的位址傳遞給 accept() 以前，將它設定為 sizeof(struct sockaddr\_storage)。accept() 不會存放更多的 bytes（位元組）到addr。若它存放了較少的 bytes 進去，它會改變 addrlen 的值來表示。
+sockfd 是正在進行 listen() 的 socket descriptor。很簡單，addr 通常是一個指向 local struct sockaddr\_storage 的指標，這是存放進來的連線相關資訊的地方（而你可以用它來得知是哪一台主機從哪一個 port 呼叫你的）。addrlen 是一個 local 的整數變數，應該在將它的位址傳遞給 accept() 以前，將它設定為 sizeof(struct sockaddr\_storage)。accept() 不會存放更多的 bytes（位元組）到addr。若它存放了較少的 bytes 進去，它會改變 addrlen 的值來表示。
 
-有想到嗎？accept() 在錯誤發生時傳回 -1 並設定 errno。不過 BetCha 不這麼認為。
+有想到嗎？accept() 在錯誤發生時傳回 -1 並設定 errno。我敢說你一定沒想到。
 
-跟以前一樣，用一段程式範例會比較好吸收，所以這裡有一段範例程供你細讀：
+跟以前一樣，用一段程式範例會比較好吸收，所以這裡有一段範例程式供你細讀：
 
 ```c
 #include <string.h>

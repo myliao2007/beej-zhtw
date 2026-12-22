@@ -2,7 +2,7 @@
 
 我們已經在討論 sendto() 與 recvfrom() 時涵蓋了 UDP datagram socket 的基礎，所以我會展示一對範例程式：talker.c 與 listener.c。
 
-Listener 位於一台機器中，等待進入 port 4950 的封包。Talker 則從指定的機器傳送封包給這個 port，封包的內容包含使用者從命令列所輸入的資料。
+Listener 位於一台機器中，等待進入 port 4950 的封包。Talker 則傳送封包給指定機器上的這個 port，封包的內容包含使用者從命令列所輸入的資料。
 
 這裡就是 listener.c 的原始程式碼 \[22]：
 
@@ -92,10 +92,9 @@ int main(void)
   }
 
   printf("listener: got packet from %s\n",
-
-  inet_ntop(their_addr.ss_family,
-
-  get_in_addr((struct sockaddr *)&their_addr), s, sizeof s));
+    inet_ntop(their_addr.ss_family,
+      get_in_addr((struct sockaddr *)&their_addr),
+      s, sizeof s));
 
   printf("listener: packet is %d bytes long\n", numbytes);
 
@@ -164,7 +163,7 @@ int main(int argc, char *argv[])
   }
 
   if (p == NULL) {
-    fprintf(stderr, "talker: failed to bind socket\n");
+    fprintf(stderr, "talker: failed to create socket\n");
     return 2;
   }
 
@@ -190,7 +189,7 @@ int main(int argc, char *argv[])
 
 我要再提之前提過無數次的小細節：connected datagram socket。我在這裡要再講一下，因為我們正在 datagram 這個章節。
 
-我們說 talker 呼叫 connect()並指定 listener 的位址。從這開始，talker 就只能從 connect()所指定的位址進行傳送與接收。因此，你不用使用 sendto()與 recvfrom()，可以單純使用 send()與 recv() 就好。
+假設 talker 呼叫 connect()並指定 listener 的位址。從這開始，talker 就只能從 connect()所指定的位址進行傳送與接收。因此，你不用使用 sendto()與 recvfrom()，可以單純使用 send()與 recv() 就好。
 
 \[22] [http://beej.us/guide/bgnet/examples/listener.c](http://beej.us/guide/bgnet/examples/listener.c)
 

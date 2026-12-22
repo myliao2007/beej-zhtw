@@ -1,6 +1,6 @@
 # 8. 常見的問題
 
-## 我可以從哪邊取得那些 header 檔案呢?
+## 我可以從哪邊取得那些 header 檔案呢？
 
 如果你的系統還沒有這些檔案，你可能就不需要它們。檢查你平台的使用手冊。若你在 Windows 上開發，那麼你只需要 `#include <winsock.h>`。
 
@@ -42,9 +42,9 @@ loopback 裝置的功能是你可以執行 client goat 或 client localhost（�
 
 ## 我該如何改變或縮短呼叫 connect() 的逾期時間呢？
 
-我不想跟你說一樣的答案：「W. Richard Stevens 會告訴你」，我只能建議你參考 UNIX Network Programming 原始程式碼 \[38] 中的 /lib/connect\_nonb.c。
+我不想跟你說一樣的答案：「W. Richard Stevens 會告訴你」，我只能建議你參考 UNIX Network Programming 原始程式碼 \[38] 中的 lib/connect\_nonb.c。
 
-主要是你要用 socket() 建立一個 socket descriptor，將它設定為 non-blocking（非阻塞式），呼叫 connect()，而如果一切順利，connect() 會立刻傳回 -1，並將 errno 設定為 EINPROGRESS。接著你要呼叫 select() 並設定你想要的 timeout 時間，傳遞讀取及寫入集合（read and write sets）的 socket descriptor。如果 select() 沒有發生 timeout，這表示 connect() call 已經完成。此時，你必須使用 getsockopt() 設定 SO\_ERROR 選項以取得 connect() call 的傳回值，在沒有錯誤時，這個值應該是零。
+主要是你要用 socket() 建立一個 socket descriptor，將它設定為 non-blocking（非阻塞式），呼叫 connect()，而如果一切順利，connect() 會立刻傳回 -1，並將 errno 設定為 EINPROGRESS。接著你要呼叫 select() 並設定你想要的 timeout 時間，傳遞讀取及寫入集合（read and write sets）的 socket descriptor。如果 select() 沒有發生 timeout，這表示 connect() call 已經完成。此時，你必須使用 getsockopt() 搭配 SO\_ERROR 選項以取得 connect() call 的傳回值，在沒有錯誤時，這個值應該是零。
 
 最後，在你開始透過 socket 傳輸資料以前，你可能想要再將它設定回 blocking（阻塞）。
 
@@ -58,7 +58,7 @@ loopback 裝置的功能是你可以執行 client goat 或 client localhost（�
 
 ## 我該如何在 Solaris/SunOS 上編譯程式呢？在我嘗試編譯時，一直遇到錯誤！
 
-發生 Linker（連結器）錯誤是因為 Sun 系統在不會自動編入 socket 函式庫。請參考導讀中的（Solaris/SunOS 程式設計師要注意的事情），有如何處理這個問題的範例。
+發生 Linker（連結器）錯誤是因為 Sun 系統不會自動編入 socket 函式庫。請參考導讀中的（Solaris/SunOS 程式設計師要注意的事情），有如何處理這個問題的範例。
 
 ## 為什麼 select() 跟 signal 合不來呢？
 
@@ -140,7 +140,7 @@ else if (n == -2) {
 
 一個簡單的加密方法是使用 SSL（secure sockets layer），只是這超過本文件的範疇了［細節請參考 OpenSSL 專案 \[39]］。
 
-不過假設你想要安插或實作你自己的壓縮器（compressor）或加密系統（encryption system），這只不過是將你的資料想成在兩端點間執行連續的步驟，每個步驟以同樣的方式改變資料：
+不過假設你想要安插或實作你自己的壓縮器（compressor）或加密系統（encryption system），這只不過是將你的資料想成在兩端點間執行連續的步驟，每個步驟以某種方式改變資料：
 
 1. server 從檔案讀取資料［或是什麼地方］
 2. server 加密/壓縮資料［你新增這個部分］
@@ -156,9 +156,9 @@ else if (n == -2) {
 
 只要 client 適當地還原 server 所做的事情，資料在另一端就會完好如初，不論你在中間增加了多少步驟。
 
-所以你用我的程式碼所需要做的只有：找出讀資料與透過網路傳送［使用 send()］這中間的段落，並在那裡加上編碼的程式碼。
+所以你用我的程式碼所需要做的只有：找出讀資料與透過網路傳送［使用 send()］這中間的段落，並在那裡加上加密的程式碼。
 
-## 我一直看到的 ＂PF\_INET＂是什麼呢？他跟 AF\_INET 有關係嗎？
+## 我一直看到的 ＂PF\_INET＂是什麼呢？它跟 AF\_INET 有關係嗎？
 
 是的，有關係，細節請參考 socket() 章節。
 
@@ -181,7 +181,7 @@ client 的處理過程是：
 
 注意！server 會執行全部 client 所送的指令，就像是提供了遠端的 shell 存取權限，人們可以連線到你的 server 並用你的帳號做點事情。例如：若 client 送出 ＂rm -rf \~＂會怎麼樣呢？這會刪掉你帳號裡的全部資料，就是這樣！
 
-所以你學聰明了，你會避免 client 使用任何危險的工具，比如 foobar 工具：
+所以你學聰明了，你會禁止 client 使用任何工具，只允許少數幾個你知道是安全的工具，比如 foobar 工具：
 
 ```
 if (!strncmp(str, "foobar", 6)) {
@@ -210,13 +210,13 @@ if (!strncmp(str, "foobar", 6)) {
 
 在 VC++ 的使用手冊搜尋 "fork" 或 "POSIX"，看它是否能給你什麼線索。
 
-如果這樣一點都沒有用，拿掉 fork()/sigaction 這些東西，用 Win32 中等價的函式來取代：CreateProcess()。我不知道怎麼用CreateProcess()，它有多的數不清的參數，不過在 VC++ 的文件中應該可以找到怎麼使用它。
+如果這樣一點都沒有用，拿掉 fork()/sigaction 這些東西，用 Win32 中等價的函式來取代：CreateProcess()。我不知道怎麼用CreateProcess()，它有多得數不清的參數，不過在 VC++ 的文件中應該可以找到怎麼使用它。
 
 ## 我在防火牆（firewall）後面，我該如何讓防火牆外面的人知道我的 IP 位址，讓他們可以連線到我的電腦呢？
 
 毫無疑問地，防火牆的目的就是要防止防火牆外面的人連到防火牆裡面的電腦，所以你讓他們進來基本上會被認為是安全上的漏洞。
 
-但也不是說完全不行，有一個方法，你仍然可以透過防火牆頻繁的進行 connect()，如果防火牆是使用某種偽裝（masquerading）或 NAT 或類似的方式。你只要讓程式一直在做初始化連線，那麼你有機會成功的。
+但也不是說完全不行，有一個方法，你通常仍然可以透過防火牆進行 connect()，如果防火牆是使用某種偽裝（masquerading）或 NAT 或類似的方式。你只要讓程式一直是主動發起連線的那一方，那麼你有機會成功的。
 
 如果這樣還不是很滿意，你可以要求系統管理員在防火牆開一個小洞（hole），讓人們可以連進你的電腦。防火牆可以透過 NAT 軟體或 proxy（代理）或類似的方法將封包轉送給你。
 
@@ -230,7 +230,7 @@ if (!strncmp(str, "foobar", 6)) {
 
 這是 packet sniffer 如何運作的基礎，它將網路介面卡設定為 promiscuous mode，接著 OS 會收到經過網路線的每個封包，你會有一個可以用來讀取資料的某種型別 socket。
 
-毫無疑問地，這個問題的答案依平台而異，不過如果你用 Google 搜尋，例如："windows promiscuous ioctl"，你或許會在某個地方找到，看起來跟 Linux Journal \[40] 中寫的一樣好的。
+毫無疑問地，這個問題的答案依平台而異，不過如果你用 Google 搜尋，例如："windows promiscuous ioctl"，你或許會找到一些線索。另外，Linux Journal \[40] 中也有一篇看起來寫得不錯的文章。
 
 ## 我該如何為 TCP 或 UDP socket 設定一個自訂的 timeout 值呢？
 
