@@ -20,7 +20,7 @@ getpeername() 單純傳回一個 struct sockaddr\_in，裡面包含了與你連�
 
 好，有許多不同的 socket 類型，不僅是我們這本書所使用的 Internet Sockets，所以 "name" 是一個好的通用術語，可以涵蓋全部的例子。以我們這個例子而言，peer 的 "name" 就是它的 IP address 與 port。
 
-因為這個函式傳回 len 所指定的 address 大小，所以你必須預先將 addr 的大小存放在 len 裡面。
+雖然這個函式會在 len 中傳回 address 的大小，但你必須預先將 addr 的大小存放在 len 裡面。
 
 ## 傳回值
 

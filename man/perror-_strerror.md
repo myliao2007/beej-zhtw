@@ -34,13 +34,13 @@ int s;
 s = socket(PF_INET, SOCK_STREAM, 0);
 
 if (s == -1) { // some error has occurred
-    // 印出 "socket error： " + 錯誤訊息：
+    // 印出 "socket error: " + 錯誤訊息：
     perror("socket error");
 }
 
 // 類似的
 if (listen(s, 10) == -1) {
-    // 這會印出 "一個錯誤： " + errno 的錯誤訊息：
+    // 這會印出 "an error: " + errno 的錯誤訊息：
     printf("an error: %s\n", strerror(errno));
 }
 ```

@@ -1,6 +1,6 @@
 # 6. Client-Server 基礎
 
-寶貝，這是個 client-server（客戶端-伺服端）世界。單純與網路處理 client process（客戶端行程）及 server process（伺服端行程）溝通的每件事情有關，反之亦然。以 telnet 為例，當你用 telnet（client）連線到遠端主機的 port 23 時，主機上的程式（稱為 telnetd server）就開始動了起來，它會處理進來的 telnet 連線，並幫你設定一個登入提示字元等。
+寶貝，這是個 client-server（客戶端-伺服端）世界。網路上幾乎每件事情都是 client process（客戶端行程）與 server process（伺服端行程）溝通，反之亦然。以 telnet 為例，當你用 telnet（client）連線到遠端主機的 port 23 時，主機上的程式（稱為 telnetd server）就開始動了起來，它會處理進來的 telnet 連線，並幫你設定一個登入提示字元等。
 
 ![](../.gitbook/assets/client-server-interactive.png)
 

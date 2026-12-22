@@ -1,6 +1,6 @@
 # 7.2. select()：同步 I/O 多工
 
-這個函式有點特別，不過它很好用。看看下面這個情況：如果你是一個 server，而你想要 listen 正在進來的連線，如同不斷讀取已建立的連線 socket 一樣。
+這個函式有點特別，不過它很好用。看看下面這個情況：如果你是一個 server，而你想要 listen 正在進來的連線，同時也要不斷讀取已建立的連線 socket。
 
 你說：沒問題，只要用 accept() 及一對 recv() 就好了。
 
@@ -14,7 +14,7 @@
 
 select() 授予你同時監視多個 sockets 的權力，它會告訴你哪些 sockets 已經有資料可以讀取、哪些 sockets 已經可以寫入，如果你真的想知道，還可以告訴你哪些 sockets 觸發了例外。
 
-即使 select() 有相當好的可移植性，不過卻是最慢的監視 sockets 方法。一個比較可行的替代方案是 libevent \[24] 或者其它類似的方法，將全部的系統相依要素封裝起來，用在取得 socket 的通知。
+即使 select() 有相當好的可移植性，不過卻是最慢的監視 sockets 方法之一。一個比較可行的替代方案是 libevent \[24] 或者其它類似的方法，將全部的系統相依要素封裝起來，用在取得 socket 的通知。
 
 好了，不囉唆，下面我提供了 select() 的原型：
 
@@ -50,8 +50,9 @@ FD_ZERO(fd_set *set);            將 set 整個清為零。
 
 如果時間超過了，而 select() 還沒有找到任何就緒的 file descriptor 時，它就會返回，讓你可以繼續做其它事情。
 
-```c
 struct timeval 的欄位如下：
+
+```c
 struct timeval {
   int tv_sec; // 秒（second）
   int tv_usec; // 微秒（microseconds）
@@ -69,11 +70,11 @@ struct timeval {
 
 哇！我們有微秒精度的計時器了！
 
-是的，不過別依賴它。無論你將 struct timeval 設定的多小，你可能還要等待一小段的 standard Unix timeslice（標準 Unix 時間片段）。
+是的，不過別依賴它。無論你將 struct timeval 設定得多小，你可能還要等待一小段的 standard Unix timeslice（標準 Unix 時間片段）。
 
-另一件有趣的事：如果你將 struct timeval 的欄位設定為 0，select() 會在輪詢過 sets 中的每個 file descriptors 之後，就馬上 timeout。如果你將 timeout 參數設定為 NULL，它就永遠不會 timeout，並且陷入等待，直到至少一個 file descriptor 已經就緒（ready）。如果你不在乎等待時間，就在呼叫 select() 時將 timeout 參數設定為 NULL。
+另一件有趣的事：如果你將 struct timeval 的欄位設定為 0，select() 會在輪詢過 sets 中的每個 file descriptors 之後，就馬上 timeout。如果你將 timeout 參數設定為 NULL，它就永遠不會 timeout，並且陷入等待，直到至少一個 file descriptor 已經就緒（ready）。最後，如果你不在乎某個 set，就在呼叫 select() 時將它設定為 NULL。
 
-下列的程式碼片段 \[25] 等待 2.5 秒後，就會出現 standard input（標準輸入）所輸入的東西：
+下列的程式碼片段 \[25] 會等待 2.5 秒，等候 standard input（標準輸入）出現輸入的東西：
 
 ```c
 /*
@@ -120,7 +121,7 @@ int main(void)
 
 再次強調 select() 有趣的地方：如果你正在 listen() 一個 socket，你可以將這個 socket 的 file descriptor 放在 readfds set 中，用來檢查是不是有新的連線。
 
-朋友阿，這就是萬能 select() 函式的速成說明。
+朋友啊，這就是萬能 select() 函式的速成說明。
 
 不過，應觀眾要求，這裡提供個有深度的範例，毫無疑問地，以前的簡單範例和這個範例的難易度會有顯著差距。不過你可以先看看，然後讀後面的解釋。
 
@@ -294,7 +295,7 @@ int main(void)
 }
 ```
 
-我說過在程式碼中有兩個 file descriptor set：master 與 read\_fds。前面的 master 記錄全部現有連線的 socket descriptor，與正在 listen 新連線的 socket descriptor 一樣。
+我說過在程式碼中有兩個 file descriptor set：master 與 read\_fds。前面的 master 記錄全部現有連線的 socket descriptor，以及正在 listen 新連線的 socket descriptor。
 
 我用 master 的理由是因為 select() 實際上會改變你傳送過去的 set，用來反映目前就緒可讀（ready for read）的 socket。因為我必須在兩次的 select() calls 期間也能夠持續追蹤連線，所以我必須將這些資料安全地儲存在某個地方。最後，我再將 master 複製到 read\_fds，並接著呼叫 select()。
 
@@ -304,7 +305,7 @@ int main(void)
 
 我說過，我們要檢查 listen 的 socket 是否就緒可讀，如果可讀，這代表我有一個待處理的連線，而且我要 accept() 這個連線，並將它新增到 master set。同樣地，當 client 連線就緒可讀且 recv() 傳回 0 時，我們就能知道 client 關閉了連線，而我必須將這個 socket descriptor 從 master set 中移除。
 
-若 client 的 recv() 傳回非零的值，因而，我能知道 client 已經收到了一些資料，所以我收下這些資料，並接著到 master 清單，並將資料送給其它已連線的每個 clients。
+若 client 的 recv() 傳回非零的值，因而，我能知道已經收到了 client 送來的一些資料，所以我收下這些資料，並接著到 master 清單，並將資料送給其它已連線的每個 clients。
 
 我的朋友們，以上是萬能 select() 函式的概述，這真是一件不簡單的事情。
 

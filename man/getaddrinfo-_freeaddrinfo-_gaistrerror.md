@@ -31,15 +31,15 @@ struct addrinfo {
 
 ## 說明
 
-getaddrinfo() 是很優秀的函式，可以傳回特別的主機名稱資訊（比如它的 IP address）以及為你載入 struct sockaddr，要注意一些細節（像是 IPv4 或 IPv6）。它會取代舊有的 gethostbyname() 及 getservbyname() 函式。下列的說明包含許多資訊，可能看起來有點難，但實際上卻很簡單。先看看範例是值得的。
+getaddrinfo() 是很優秀的函式，可以傳回特別的主機名稱資訊（比如它的 IP address）以及為你載入 struct sockaddr，並幫你處理一些細節（像是 IPv4 或 IPv6）。它會取代舊有的 gethostbyname() 及 getservbyname() 函式。下列的說明包含許多資訊，可能看起來有點難，但實際上卻很簡單。先看看範例是值得的。
 
-你感興趣的 host name 在 node name 參數中，address 可以是個 host name，像 "www.example.com" 或者是 IPv4 或 IPv6 位址（以字串傳遞）。如果你使用 AI\_PASSIVE flag，那這個參數也可以是 NULL（參考下面）。
+你感興趣的 host name 在 nodename 參數中，address 可以是個 host name，像 "www.example.com" 或者是 IPv4 或 IPv6 位址（以字串傳遞）。如果你使用 AI\_PASSIVE flag，那這個參數也可以是 NULL（參考下面）。
 
 servname 參數基本上就是 port number，它可以是個 port number（以字串傳遞，如 "80"），或者是個 service name，像是 "http"、"tftp"、"smtp"、或 "pop" 等。常見的 service name 可以在 IANA Port List \[42] 或你的 /etc/services 中找到。
 
-最後的 input 參數是 hints，這就是你要定義 getaddinfo() 函式要做什麼事的地方，使用以前先用 memset() 將整個資料結構清為零，在用它之前，我們先看一下需要設定的欄位。
+最後的 input 參數是 hints，這就是你要定義 getaddrinfo() 函式要做什麼事的地方，使用以前先用 memset() 將整個資料結構清為零，在用它之前，我們先看一下需要設定的欄位。
 
-ai\_flags 可以設定成各種東西，但是這邊有件重要的事情。（可以用 OR 位元運算［｜］指定多個 flags）完整的 flags 清單請參考你的 man 使用手冊。
+ai\_flags 可以設定成各種東西，但是這邊有幾個重要的。（可以用 OR 位元運算［|］指定多個 flags）完整的 flags 清單請參考你的 man 使用手冊。
 
 AI\_CANONNAME 會讓 ai\_canonname 填上主機的 canonical (real) name，AI\_PASSIVE 讓 IP address 填上 INADDR\_ANY （IPv4）或 in6addr\_any（IPv6）；這讓之後在呼叫 bind() 時，可以自動用目前 host 的 address 來填上 struct sockaddr 的 IP address。這在設定 server 且你不想要寫死 address 時非常好用。
 
@@ -49,7 +49,7 @@ AI\_CANONNAME 會讓 ai\_canonname 填上主機的 canonical (real) name，AI\_P
 
 繼續談輸入的參數，你應該會想要將 ai\_family 設定為 AF\_UNSPEC，這樣可以讓 getaddrinfo() 知道 IPv4 與 IPv6 addresses 都需要查詢。你也能自己以 AF\_INET 或 AF\_INET6 自訂要使用 IPv4 或 IPv6。
 
-再來，socktype 欄位應該要設定為 SOCK\_STREAM 或 SOCK\_DGRAM，取決與你需要哪種類型的 socket。
+再來，socktype 欄位應該要設定為 SOCK\_STREAM 或 SOCK\_DGRAM，取決於你需要哪種類型的 socket。
 
 最後，你可以將 ai\_protocol 保留為 0，可以自動選擇你的 protocol type。
 
@@ -93,8 +93,8 @@ for(p = servinfo; p != NULL; p = p->ai_next) {
   }
 
   if (connect(sockfd, p->ai_addr, p->ai_addrlen) == -1) {
-    close(sockfd);
     perror("connect");
+    close(sockfd);
     continue; 
   }
 

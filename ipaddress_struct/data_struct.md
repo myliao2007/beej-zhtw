@@ -12,7 +12,7 @@ int
 
 從這裡開始會有點不好理解，所以不用問太多，直接讀過就好。
 
-我的第一個 StructTM －struct addrinfo，這個資料結構是最近的發明，用來準備之後要用的 socket 位址資料結構，也用在主機名稱（host name）及服務名稱（service name）的查詢。當我們之後開始實際應用時，才會開始覺得比較合理，現在只需要知道你在建立連線呼叫時會用到這個資料結構。
+我的第一個 Struct™ －struct addrinfo，這個資料結構是最近的發明，用來準備之後要用的 socket 位址資料結構，也用在主機名稱（host name）及服務名稱（service name）的查詢。當我們之後開始實際應用時，才會開始覺得比較合理，現在只需要知道你在建立連線呼叫時會用到這個資料結構。
 
 ```c
 struct addrinfo {
@@ -22,7 +22,7 @@ struct addrinfo {
     int ai_protocol; // 用 0 當作 "any"
     size_t ai_addrlen; // ai_addr 的大小，單位是 byte
     struct sockaddr *ai_addr; // struct sockaddr_in 或 _in6
-    char *ai_canonname; // 典型的 hostname
+    char *ai_canonname; // 完整的正式（canonical）hostname
     struct addrinfo *ai_next; // 鏈結串列、下個節點
 };
 ```
@@ -48,7 +48,7 @@ struct sockaddr {
 };
 ```
 
-sa\_family 可能是任何東西，不過在這份文件中我們會用到的是 AF\_INET［IPv4］或 AF\_INET6［IPv6］。sa\_data 包含一個 socket 的目地位址與 port number。這樣很不方便，因為你不會想要手動的將位址封裝到 sa\_data 裡。
+sa\_family 可能是任何東西，不過在這份文件中我們會用到的是 AF\_INET［IPv4］或 AF\_INET6［IPv6］。sa\_data 包含一個 socket 的目的地位址與 port number。這樣很不方便，因為你不會想要手動的將位址封裝到 sa\_data 裡。
 
 為了處理 struct sockaddr，程式設計師建立了對等平行的資料結構：struct sockaddr\_in［"in" 是代表 "internet"］，可用在 IPv4。
 
@@ -66,14 +66,14 @@ struct sockaddr_in {
 
 這個資料結構讓它很容易可以參考（reference）socket 位址的成員。要注意的是 sin\_zero［這是用來將資料結構補足符合 struct sockaddr 的長度］，應該要使用 memset() 函式將 sin\_zero 整個清為零。還有，sin\_family 是對應到 struct sockaddr 中的 sa\_family，並應該設定為 "AF\_INET"。最後，sin\_port 必須是 Network Byte Order［利用 htons()］。
 
-讓我們再更深入點！你可以在 struct in\_addr 裡看到 sin\_addr 欄位。
+讓我們再更深入點！你可以看到 sin\_addr 欄位是一個 struct in\_addr。
 
 那是什麼？
 
 好，別太激動，不過它是其中一個最恐怖的 union：
 
 ```c
-// (僅限 IPv4 — Ipv6 請參考 struct in6_addr)
+// (僅限 IPv4 — IPv6 請參考 struct in6_addr)
 // Internet address (a structure for historical reasons)
 struct in_addr {
     uint32_t s_addr; // that's a 32-bit int (4 bytes)
@@ -117,4 +117,4 @@ struct sockaddr_storage {
 };
 ```
 
-重點是你可以在 ss\_family 欄位看到位址家族（address family），檢查它是 AF\_INET 或 AF\_INET6（是 IPv4 或 IPv6）。之後如果你願意的話，你就可以將它轉型為 sockaddr\_in 或 struct sockaddr\_in6。
+重點是你可以在 ss\_family 欄位看到位址家族（address family），檢查它是 AF\_INET 或 AF\_INET6（是 IPv4 或 IPv6）。之後如果你願意的話，你就可以將它轉型為 struct sockaddr\_in 或 struct sockaddr\_in6。

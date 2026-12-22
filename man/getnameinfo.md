@@ -40,7 +40,7 @@ char service[20];
 
 getnameinfo(&sa, sizeof sa, host, sizeof host, service, sizeof service, 0);
 
-printf(" host: %s\n", host); // 例如: "www.example.com"
+printf("   host: %s\n", host); // 例如: "www.example.com"
 printf("service: %s\n", service); // 例如: "http"
 ```
 
