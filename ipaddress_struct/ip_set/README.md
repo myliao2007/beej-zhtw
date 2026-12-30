@@ -1,47 +1,55 @@
 # 3.4. IP 位址，續集
 
-還好你運氣不錯，有一堆函式讓你能夠控制 IP address，而不需要親自用 long 與 << 運算符來處理它們。
+還好你運氣不錯，有一堆函式讓你能夠控制 IP address，而不需要自己手動算出來，再用 `<<` 運算子塞進 `long` 裡面。
 
-咱們說，你有一個 struct sockaddr\_in ina，而且你有一個 "10.12.110.57" 或 "2001:db8:63b3:1::3490" 這樣的一個 IP address 要儲存。你想要使用 inet\_pton() 函式將數值與句號格式的 IP address 進行轉換，並依照你指定的 AF\_INET 或 AF\_INET6 來決定要儲存在 struct in\_addr 或 struct in6\_addr。
+首先，假設你有一個 `struct sockaddr_in ina`，而且你有一個「`10.12.110.57`」或「`2001:db8:63b3:1::3490`」這樣的 IP address 要儲存進去。你要用的函式是 `inet_pton()`，它會將「數字與句點」格式的 IP address，依照你指定的是 `AF_INET` 或 `AF_INET6`，轉換為 `struct in_addr` 或 `struct in6_addr`。
 
-（"pton" 的意思是 "presentation to network"，你可以稱之為 "printable to network"，如果這樣會比較好記的話）。
+（「`pton`」的意思是「presentation to network」，你可以稱之為「printable to network」，如果這樣會比較好記的話。）
 
-這樣的轉換可以用如下的方式：
+IPv4 與 IPv6 的轉換方式如下：
 
 ```c
-struct sockaddr_in sa; // IPv4
+struct sockaddr_in sa;   // IPv4
 struct sockaddr_in6 sa6; // IPv6
-inet_pton(AF_INET, "10.12.110.57", &(sa.sin_addr)); // IPv4
-inet_pton(AF_INET6, "2001:db8:63b3:1::3490", &(sa6.sin6_addr)); // IPv6
+
+inet_pton(AF_INET, "10.12.110.57", &(sa.sin_addr));
+inet_pton(AF_INET6, "2001:db8:63b3:1::3490", &(sa6.sin6_addr));
 ```
 
-（小記：原本的老方法是使用名為 inet\_addr() 或是 inet\_aton() 的函式；這些都過時了，而且不適合在 IPv6 中使用）。
+（小記：原本的老方法是使用名為 `inet_addr()` 或是 `inet_aton()` 的函式；這些都過時了，而且不能用在 IPv6。）
 
-目前上述的程式碼片段還不是很可靠，因為沒有錯誤檢查。inet\_pton() 在錯誤時會傳回 -1，而若位址被搞爛了，則會傳回 0。所以在使用之前要檢查，並確認結果是大於 0 的。
+目前上述的程式碼片段還不是很可靠，因為沒有錯誤檢查。`inet_pton()` 在錯誤時會傳回 `-1`，而若位址亂七八糟，則會傳回 0。所以在使用之前，要檢查並確認結果大於 0！
 
 好了，現在你可以將 IP address 字串轉換為它們的二進位表示。
 
-還有其它方法嗎？
+那反過來呢？
 
-如果你有一個 struct in\_addr 且你想要以數字與句號印出來的話呢？
+如果你有一個 `struct in_addr` 且你想要以「數字與句點」格式印出來的話呢？
 
-（呵呵，或者如果你想要以＂十六進位與冒號＂印出 struct in6\_addr）。在這個例子中，你會想要使用 inet\_ntop()函式［"ntop" 意謂 "network to presentation"－如果有比較好記的話，你可以稱它為 "network to printable"］，像是這樣：
+（或者你有一個 `struct in6_addr`，想要以，呃，「十六進位與冒號」格式印出來。）在這個例子中，你會想要使用 `inet_ntop()` 函式（「ntop」的意思是「network to presentation」－如果比較好記的話，你可以稱它為「network to printable」），像是這樣：
 
 ```c
-// IPv4:
-char ip4[INET_ADDRSTRLEN]; // 儲存 IPv4 字串的空間
-struct sockaddr_in sa; // 假裝這會由某個東西載入
+// IPv4：
+
+char ip4[INET_ADDRSTRLEN];  // 存放 IPv4 字串的空間
+struct sockaddr_in sa;      // 假設這裡已經填好了內容
+
 inet_ntop(AF_INET, &(sa.sin_addr), ip4, INET_ADDRSTRLEN);
+
 printf("The IPv4 address is: %s\n", ip4);
-// IPv6:
-char ip6[INET6_ADDRSTRLEN]; // 儲存 IPv6 字串的空間
-struct sockaddr_in6 sa6; // 假裝這會由某個東西載入
+
+// IPv6：
+
+char ip6[INET6_ADDRSTRLEN]; // 存放 IPv6 字串的空間
+struct sockaddr_in6 sa6;    // 假設這裡已經填好了內容
+
 inet_ntop(AF_INET6, &(sa6.sin6_addr), ip6, INET6_ADDRSTRLEN);
+
 printf("The address is: %s\n", ip6);
 ```
 
-當你呼叫它時，你會傳遞位址的型別（IPv4 或 IPv6）、該位址、一個指向儲存結果之字串的指標，與該字串的最大長度。「有兩個 macro（巨集）可以很方便地儲存你想儲存的最大 IPv4 或 IPv6 位址字串大小：INET\_ADDRSTRLEN 與 INET6\_ADDRSTRLEN」。
+當你呼叫它時，你會傳遞位址的型別（IPv4 或 IPv6）、該位址、一個指向儲存結果之字串的指標，與該字串的最大長度。（有兩個 macro（巨集）可以很方便地表示儲存最大的 IPv4 或 IPv6 位址所需的字串大小：`INET_ADDRSTRLEN` 與 `INET6_ADDRSTRLEN`。）
 
-（另一個要再次注意的是以前的方法：以前做這類轉換的函式名為 inet\_ntoa()，它已經過期了，而且在 IPv6 中也不適用）。
+（另一個要再次注意的是以前的方法：以前做這類轉換的函式名為 `inet_ntoa()`，它也過時了，而且不能用在 IPv6。）
 
-最後，這些函式只能用在數值的 IP address 上，它們不會用 DNS nameserver 來查詢主機名稱，如 "www.example.com"。你可以使用 getaddrinfo() 來做這件事情，如同你稍後會看到的。
+最後，這些函式只能用在數值的 IP address 上，它們不會用 DNS nameserver 來查詢主機名稱，如「`www.example.com`」。你可以使用 `getaddrinfo()` 來做這件事情，如同你稍後會看到的。

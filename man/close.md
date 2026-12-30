@@ -12,15 +12,15 @@ int close(int s);
 
 ## 說明
 
-無論你設計了多棒的機制，在你用完 socket 且不想要 send() 或 recv() 時，也就是不會再對這個 socket 做任何事情時，你可以將它 close()，而它就會被釋放，而且永遠不會再用到。
+不論你調配出什麼瘋狂的計畫，在你用完 socket，而且不想再 `send()` 或 `recv()`，或者說，不想再對這個 socket 做*任何事情*時，你可以將它 `close()`，而它就會被釋放，永遠不會再用到。
 
-遠端可以用兩種方法判斷對方是否已經關閉 socket，一種是：如遠端呼叫的 recv() 傳回 0；另一種是：若遠端呼叫 send() 時收到一個 SIGPIPE 的訊號（signal），且 send() 傳回 -1 並將 errno 設定為 EPIPE。
+遠端可以用兩種方法判斷是否發生了這件事。第一種是：若遠端呼叫 `recv()`，它會傳回 `0`。第二種是：若遠端呼叫 `send()`，它會收到 `SIGPIPE` 訊號（signal），且 `send()` 會傳回 `-1`，並將 `errno` 設定為 `EPIPE`。
 
-Windows 系統的使用者：你要用的函式是 closesocket() 而不是 close()，如果你試著使用 close() 關閉 socket descriptor，那麼 Windows 系統有可能會震怒 ... 它如果敢生氣你就別再愛它了。
+**Windows 系統的使用者**：你要用的函式是 `closesocket()`，而不是 `close()`。如果你試著對 socket descriptor 使用 `close()`，那麼 Windows 有可能會生氣……而你不會喜歡它生氣的樣子。
 
 ## 傳回值
 
-成功時傳回零，或者錯誤時傳回 -1（並設定相對應的 errno）。
+成功時傳回零，或者錯誤時傳回 `-1`（並設定相對應的 `errno`）。
 
 ## 範例
 
@@ -29,13 +29,13 @@ s = socket(PF_INET, SOCK_DGRAM, 0);
 .
 .
 .
-// a whole lotta stuff...*BRRRONNNN!*
+// 做一大堆事情……*轟隆隆！*
 .
 .
 .
-close(s); // 沒有多少，真的。
+close(s);  // 其實沒什麼特別的。
 ```
 
 ## 參考
 
-socket(), shutdown()
+[`socket()`](socket.md)、[`shutdown()`](shutdown.md)
