@@ -60,7 +60,7 @@ freeaddrinfo(servinfo); // 釋放這個鏈結串列
 
 最後，當我們終於使用 `getaddrinfo()` 配置的鏈結串列完成工作後，我們可以（也應該）呼叫 `freeaddrinfo()` 將鏈結串列全部釋放。
 
-這邊有一個呼叫範例，如果你是一個想要連線到特定 server 的 client（客戶端），比如：「www.example.net」的 port 3490。再次強調，這裡並沒有真的進行連線，它只是設定好我們之後要用的資料結構。
+這邊有一個呼叫範例，如果你是一個想要連線到特定 server 的 client（客戶端），比如：「`www.example.net`」的 port 3490。再次強調，這裡並沒有真的進行連線，它只是設定好我們之後要用的資料結構。
 
 ```c
 int status;

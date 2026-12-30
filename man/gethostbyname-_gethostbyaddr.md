@@ -16,13 +16,13 @@ struct hostent *gethostbyaddr(const char *addr, int len, int type);
 
 *請注意：這兩個函式已經由 `getaddrinfo()` 與 `getnameinfo()` 取而代之*！尤其是 `gethostbyname()`，它在 IPv6 的環境中運作得不太好。
 
-這些函式可以在 host names 與 IP addresses 之間互相轉換。例如：如果你有「www.example.com」，你可以用 `gethostbyname()` 取得它的 IP address，並儲存在 `struct in_addr`。
+這些函式可以在 host names 與 IP addresses 之間互相轉換。例如：如果你有「`www.example.com`」，你可以用 `gethostbyname()` 取得它的 IP address，並儲存在 `struct in_addr`。
 
 反之，如果你有一個 `struct in_addr` 或 `struct in6_addr`，你可以用 `gethostbyaddr()` 取回 hostname。`gethostbyaddr()` *確實*與 IPv6 相容，但是你應該使用更新更閃亮的 `getnameinfo()` 取代之。
 
 （如果你有一個字串，內容是句點與數字格式的 IP address，而你想要查詢它的 hostname，你最好使用 `getaddrinfo()` 搭配 `AI_CANONNAME` 旗標。）
 
-`gethostbyname()` 接收一個類似「www.yahoo.com」的字串，然後傳回一個 `struct hostent`，裡面包含一大堆資訊，包括了 IP address。（其它的資訊是官方的 host name、一連串的別名、位址型別、位址長度、以及位址清單。這是個通用的資料結構，只要你看懂了方法，要用在我們特定的用途上也很容易。）
+`gethostbyname()` 接收一個類似「`www.yahoo.com`」的字串，然後傳回一個 `struct hostent`，裡面包含一大堆資訊，包括了 IP address。（其它的資訊是官方的 host name、一連串的別名、位址型別、位址長度、以及位址清單。這是個通用的資料結構，只要你看懂了方法，要用在我們特定的用途上也很容易。）
 
 `gethostbyaddr()` 接收一個 `struct in_addr` 或 `struct in6_addr`，然後提供你一個相對應的 host name（如果有），因此，它算是 `gethostbyname()` 的相反。至於參數，雖然 `addr` 是一個 `char*`，但你實際上要傳遞的是一個指向 `struct in_addr` 的指標；`len` 應是 `sizeof(struct in_addr)`，而 `type` 應為 `AF_INET`。
 

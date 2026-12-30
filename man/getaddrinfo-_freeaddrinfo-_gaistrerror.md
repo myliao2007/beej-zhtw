@@ -34,7 +34,7 @@ struct addrinfo {
 
 `getaddrinfo()` 是很優秀的函式，可以傳回特定主機名稱的資訊（比如它的 IP address），並為你載入 `struct sockaddr`，幫你處理一些瑣碎的細節（像是 IPv4 或 IPv6）。它取代了舊有的 `gethostbyname()` 及 `getservbyname()` 函式。下列的說明包含許多資訊，可能看起來有點嚇人，但實際上用起來相當簡單。先看看範例是值得的。
 
-你感興趣的 host name 要放在 `nodename` 參數中，address 可以是個 host name，像「www.example.com」，或者是 IPv4 或 IPv6 位址（以字串傳遞）。如果你使用 `AI_PASSIVE` 旗標，那這個參數也可以是 `NULL`（參考下面）。
+你感興趣的 host name 要放在 `nodename` 參數中，address 可以是個 host name，像「`www.example.com`」，或者是 IPv4 或 IPv6 位址（以字串傳遞）。如果你使用 `AI_PASSIVE` 旗標，那這個參數也可以是 `NULL`（參考下面）。
 
 `servname` 參數基本上就是 port number，它可以是個 port number（以字串傳遞，如「80」），或者是個 service name，像是「http」、「tftp」、「smtp」或「pop」等。眾所皆知的 service name 可以在 [IANA Port List](https://www.iana.org/assignments/port-numbers) 或你的 `/etc/services` 檔案中找到。
 
