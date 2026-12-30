@@ -261,6 +261,9 @@ double after  : 3.14159265358979311600
 #include <stdarg.h>
 #include <string.h>
 
+#define pack754_16(f) (pack754((f), 16, 5))
+#define unpack754_16(i) (unpack754((i), 16, 5))
+
 /*
 ** packi16() -- 將 16-bit 的 int 存入 char 緩衝區（類似 htons()）
 */
@@ -668,43 +671,33 @@ void unpack(unsigned char *buf, char *format, ...)
 ```c
 #include <stdio.h>
 #include <stdint.h>
-#include <inttypes.h>
-
-// 如果你有 C23 編譯器
-#if __STDC_VERSION__ >= 202311L
-#include <stdfloat.h>
-#else
-// 否則就自己定義。
-// 不同架構會有所不同！不過你的大概是：
-typedef float float32_t;
-typedef double float64_t;
-#endif
 
 int main(void)
 {
-    uint8_t buf[1024];
-    int8_t magic;
-    int16_t monkeycount;
-    int32_t altitude;
-    float32_t absurdityfactor;
+    unsigned char buf[1024];
+    signed char magic;
+    int monkeycount;
+    long int altitude;
+    float absurdityfactor;
     char *s = "Great unmitigated Zot!  You've found the Runestaff!";
     char s2[96];
-    int16_t packetsize, ps2;
+    unsigned int packetsize;
+    int ps2;
 
-    packetsize = pack(buf, "chhlsf", (int8_t)'B', (int16_t)0,
-            (int16_t)37, (int32_t)-5, s, (float32_t)-3490.6677);
+    packetsize = pack(buf, "chhlsf", 'B', 0, 37, -5L, s, -3490.6677);
     packi16(buf+1, packetsize); // 存入封包大小，純粹好玩
 
-    printf("packet is %" PRId32 " bytes\n", packetsize);
+    printf("packet is %u bytes\n", packetsize);
 
     unpack(buf, "chhl96sf", &magic, &ps2, &monkeycount, &altitude,
             s2, &absurdityfactor);
 
-    printf("'%c' %" PRId32" %" PRId16 " %" PRId32
-            " \"%s\" %f\n", magic, ps2, monkeycount,
+    printf("'%c' %d %d %ld \"%s\" %f\n", magic, ps2, monkeycount,
             altitude, s2, absurdityfactor);
 }
 ```
+
+譯註：原著這一段示範程式傳給 `unpack()` 的變數型別，與 `unpack()` 實際寫入的型別不同，會寫到變數以外的記憶體，所以這裡改成一致的型別，並補上 `pack754_16()` 與 `unpack754_16()` 這兩個 macro。原著另外引用了 `<stdfloat.h>`，不過 C23 沒有這個標頭檔，因此也拿掉了。
 
 不管你是自己寫的程式，或者用別人的程式碼，為了控制 bugs，有一組通用的資料封裝函式是個好主意，而不是每次都手動封裝每個 bit（位元）。
 
