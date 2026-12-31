@@ -31,6 +31,8 @@ ssize_t sendto(int s, const void *buf, size_t len,
 
 還有，若 socket 已經被任何一方關閉，則呼叫 `send()` 的 process 會收到 `SIGPIPE` 訊號。（除非在呼叫 `send()` 時有搭配 `MSG_NOSIGNAL` 旗標。）
 
+譯註：如果是你自己先用 `close()` 關閉了這個 socket descriptor，再呼叫 `send()` 時會得到 `EBADF` 錯誤，而不是 `SIGPIPE`；用 `shutdown()` 關閉傳送方向之後再 `send()`，才會收到 `SIGPIPE`。
+
 ## 範例
 
 ```c
